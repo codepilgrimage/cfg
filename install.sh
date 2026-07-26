@@ -15,24 +15,19 @@ function usage()
 # Install specified file to the destination directory
 function install_one()
 {
-	destfile="$1"
 	target="$1"
-	# All files that start with an underscore actiually start with a dot
-	# in the destination directory.
-	if [[ "$destfile" =~ ^_.* ]]; then
-		destfile="$(echo $destfile | sed -e s/^_/\./)"
-	fi
+	destpath="$2"
 
-	if [[ -e "$destdir/$destfile" ]]; then
+	if [[ -e "$destpath" ]]; then
 		if [[ $skip == 1 ]]; then
-			echo "Skipping existing file $destdir/$destfile"
+			echo "Skipping existing file $destpath"
 			return
 		else
-			mv "$destdir/$destfile" "$backupdir/"
+			mv "$destpath" "$backupdir/"
 		fi
 	fi
 
-	ln -s "$PWD/$target" "$destdir/$destfile"
+	ln -s "$PWD/$target" "$destpath"
 }
 
 destdir="$HOME"
@@ -64,10 +59,24 @@ if [[ $skip == 0 ]]; then
 	echo "Backing up existing files to $backupdir"
 fi
 
-# Only handle files beginning with an underscore. This is a retarded
-# convention and will probably change sometime.
+# Everything that starts with an underscore goes to an identically named file
+# starting with a dot.
 for f in _*; do
-	install_one "$f"
+	destfile="$(echo $f | sed -e s/^_/\./)"
+	install_one "$f" "$destdir/$destfile"
+done
+
+# Also install files listed in this directory, that don't match the
+# "~/.something" pattern.
+for line in `cat custom_install_paths`; do
+	target=$(echo $line | cut -d: -f1)
+	destpath=$destdir/$(echo $line | cut -d: -f2)
+	dir=$(dirname $destpath)
+	if ! [[ -d $dir ]]; then
+		echo "Creating directory $dir"
+		mkdir -p $dir
+	fi
+	install_one $target $destpath
 done
 
 exit 0
