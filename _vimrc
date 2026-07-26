@@ -155,3 +155,8 @@ augroup END
 " The main benefit so far is that bullet points are properly formatted when
 " autoindent is set.
 set autoindent
+
+" Override annoying (to me) defaults on Fedora-based systems.
+set scrolloff=0
+set noincsearch
+set nohlsearch
