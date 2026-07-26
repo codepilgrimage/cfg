@@ -151,6 +151,7 @@ function cpv() {
 }
 
 alias agrep=ack
+alias vi=vim
 alias v='vi -R -'
 
 # Created by `pipx` on 2024-09-18 13:57:42
